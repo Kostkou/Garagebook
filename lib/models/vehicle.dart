@@ -11,9 +11,20 @@ class Vehicle {
   final String plate;
   final String vin;
   final int mileage;
-  final String imageUrl;
+
+  /// Local image path
+  final String imagePath;
+
+  /// Estimated market value
+  final double marketValue;
+
+  /// Originality score (0-100)
+  final int originality;
+
   final bool favourite;
+
   final List<ServiceRecord> serviceHistory;
+
   const Vehicle({
     required this.id,
     required this.brand,
@@ -25,7 +36,9 @@ class Vehicle {
     required this.plate,
     required this.vin,
     required this.mileage,
-    required this.imageUrl,
+    this.imagePath = '',
+    this.marketValue = 0,
+    this.originality = 100,
     this.favourite = false,
     this.serviceHistory = const [],
   });
@@ -44,8 +57,11 @@ class Vehicle {
       plate: data['plate'] ?? '',
       vin: data['vin'] ?? '',
       mileage: data['mileage'] ?? 0,
-      imageUrl: data['imageUrl'] ?? '',
+      imagePath: data['imagePath'] ?? '',
+      marketValue: (data['marketValue'] ?? 0).toDouble(),
+      originality: data['originality'] ?? 100,
       favourite: data['favourite'] ?? false,
+      serviceHistory: const [],
     );
   }
 
@@ -60,8 +76,45 @@ class Vehicle {
       'plate': plate,
       'vin': vin,
       'mileage': mileage,
-      'imageUrl': imageUrl,
+      'imagePath': imagePath,
+      'marketValue': marketValue,
+      'originality': originality,
       'favourite': favourite,
     };
+  }
+
+  Vehicle copyWith({
+    String? brand,
+    String? model,
+    int? year,
+    String? engine,
+    int? horsepower,
+    String? colour,
+    String? plate,
+    String? vin,
+    int? mileage,
+    String? imagePath,
+    double? marketValue,
+    int? originality,
+    bool? favourite,
+    List<ServiceRecord>? serviceHistory,
+  }) {
+    return Vehicle(
+      id: id,
+      brand: brand ?? this.brand,
+      model: model ?? this.model,
+      year: year ?? this.year,
+      engine: engine ?? this.engine,
+      horsepower: horsepower ?? this.horsepower,
+      colour: colour ?? this.colour,
+      plate: plate ?? this.plate,
+      vin: vin ?? this.vin,
+      mileage: mileage ?? this.mileage,
+      imagePath: imagePath ?? this.imagePath,
+      marketValue: marketValue ?? this.marketValue,
+      originality: originality ?? this.originality,
+      favourite: favourite ?? this.favourite,
+      serviceHistory: serviceHistory ?? this.serviceHistory,
+    );
   }
 }

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../constants/app_colors.dart';
 import '../models/vehicle.dart';
 import '../repository/vehicle_repository.dart';
+import '../widgets/dashboard_card.dart';
+import '../widgets/vehicle_card.dart';
 import 'vehicle/add_vehicle/add_vehicle_screen.dart';
 import 'vehicle/vehicle_details_screen.dart';
 
@@ -37,34 +39,6 @@ class _HomeScreenState extends State<HomeScreen> {
             child: const Text("Delete"),
           ),
         ],
-      ),
-    );
-  }
-
-  Widget _statCard(String title, String value, IconData icon) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(18),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: AppColors.primary),
-            const SizedBox(height: 10),
-            Text(
-              value,
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.bold,
-                color: AppColors.text,
-              ),
-            ),
-            const SizedBox(height: 4),
-            Text(title, style: const TextStyle(color: AppColors.textSecondary)),
-          ],
-        ),
       ),
     );
   }
@@ -125,18 +99,45 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 25),
 
-            Row(
-              children: [
-                _statCard("Vehicles", vehicles.length.toString(), Icons.garage),
-                const SizedBox(width: 12),
-                _statCard(
-                  "Favorites",
-                  vehicles.where((v) => v.favourite).length.toString(),
-                  Icons.star,
-                ),
-                const SizedBox(width: 12),
-                _statCard("Services", "18", Icons.build),
-              ],
+            SizedBox(
+              height: 150,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: DashboardCard(
+                      icon: Icons.garage,
+                      title: "Vehicles",
+                      value: vehicles.length.toString(),
+                      color: AppColors.primary,
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  Expanded(
+                    child: DashboardCard(
+                      icon: Icons.star,
+                      title: "Favorites",
+                      value: vehicles
+                          .where((v) => v.favourite)
+                          .length
+                          .toString(),
+                      color: Colors.amber,
+                    ),
+                  ),
+
+                  const SizedBox(width: 12),
+
+                  const Expanded(
+                    child: DashboardCard(
+                      icon: Icons.build,
+                      title: "Services",
+                      value: "18",
+                      color: Colors.lightBlue,
+                    ),
+                  ),
+                ],
+              ),
             ),
 
             const SizedBox(height: 30),
@@ -151,41 +152,18 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SizedBox(height: 15),
-
             ...vehicles.map(
-              (vehicle) => Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.all(12),
-                  leading: CircleAvatar(
-                    radius: 28,
-                    backgroundColor: AppColors.primary.withOpacity(.15),
-                    child: const Icon(
-                      Icons.directions_car,
-                      color: AppColors.primary,
+              (vehicle) => VehicleCard(
+                vehicle: vehicle,
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
                     ),
-                  ),
-                  title: Text(
-                    vehicle.fullName,
-                    style: const TextStyle(
-                      color: AppColors.text,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  subtitle: Text(
-                    "${vehicle.year} • ${vehicle.engine}",
-                    style: const TextStyle(color: AppColors.textSecondary),
-                  ),
-                  trailing: const Icon(Icons.chevron_right),
-                  onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
-                      ),
-                    );
-                  },
-                  onLongPress: () => _deleteVehicle(vehicle),
-                ),
+                  );
+                },
+                onLongPress: () => _deleteVehicle(vehicle),
               ),
             ),
           ],

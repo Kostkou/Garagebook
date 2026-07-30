@@ -13,7 +13,10 @@ class VehicleRepository {
       plate: 'MIN-1992',
       vin: 'SAXXL2S102048001',
       mileage: 134220,
-      imageUrl: '',
+      imagePath: '',
+      marketValue: 24500,
+      originality: 96,
+      favourite: true,
     ),
     Vehicle(
       id: '2',
@@ -26,7 +29,10 @@ class VehicleRepository {
       plate: 'POR-911',
       vin: 'WP0ZZZ91ZJS100001',
       mileage: 98400,
-      imageUrl: '',
+      imagePath: '',
+      marketValue: 82000,
+      originality: 94,
+      favourite: false,
     ),
     Vehicle(
       id: '3',
@@ -39,7 +45,10 @@ class VehicleRepository {
       plate: 'JAG-1968',
       vin: '1E1968XYZ123456',
       mileage: 76500,
-      imageUrl: '',
+      imagePath: '',
+      marketValue: 135000,
+      originality: 98,
+      favourite: true,
     ),
   ];
 

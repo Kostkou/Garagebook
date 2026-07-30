@@ -64,7 +64,10 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
       plate: plateController.text,
       vin: vinController.text,
       mileage: int.tryParse(mileageController.text) ?? 0,
-      imageUrl: "",
+      imagePath: '',
+      marketValue: 0,
+      originality: 100,
+      favourite: false,
     );
 
     VehicleRepository.addVehicle(vehicle);
@@ -79,7 +82,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        title: const Text("Add Vehicle"),
+        title: const Text('Add Vehicle'),
       ),
       body: ListView(
         padding: const EdgeInsets.all(20),
