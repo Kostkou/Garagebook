@@ -58,6 +58,14 @@ class VehicleRepository {
     _vehicles.add(vehicle);
   }
 
+  static void updateVehicle(Vehicle updatedVehicle) {
+    final index = _vehicles.indexWhere((v) => v.id == updatedVehicle.id);
+
+    if (index != -1) {
+      _vehicles[index] = updatedVehicle;
+    }
+  }
+
   static void deleteVehicle(String id) {
     _vehicles.removeWhere((vehicle) => vehicle.id == id);
   }
