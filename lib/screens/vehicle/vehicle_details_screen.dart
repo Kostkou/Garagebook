@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../constants/app_colors.dart';
 import '../../models/vehicle.dart';
+import '../../repository/vehicle_repository.dart';
 import 'edit_vehicle_screen.dart';
 import 'service_history_screen.dart';
 
@@ -17,11 +18,11 @@ class VehicleDetailsScreen extends StatefulWidget {
 class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   @override
   Widget build(BuildContext context) {
-    final vehicle = widget.vehicle;
+    final vehicle =
+        VehicleRepository.getVehicleById(widget.vehicle.id) ?? widget.vehicle;
 
     return Scaffold(
       backgroundColor: AppColors.background,
-
       appBar: AppBar(
         title: Text(vehicle.fullName),
         actions: [
@@ -40,7 +41,6 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
           ),
         ],
       ),
-
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [

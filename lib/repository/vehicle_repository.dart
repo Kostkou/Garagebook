@@ -66,6 +66,14 @@ class VehicleRepository {
     }
   }
 
+  static Vehicle? getVehicleById(String id) {
+    try {
+      return _vehicles.firstWhere((vehicle) => vehicle.id == id);
+    } catch (_) {
+      return null;
+    }
+  }
+
   static void deleteVehicle(String id) {
     _vehicles.removeWhere((vehicle) => vehicle.id == id);
   }
