@@ -1,3 +1,5 @@
+﻿import 'dart:io';
+
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
@@ -5,6 +7,7 @@ import '../models/vehicle.dart';
 import '../repository/vehicle_repository.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/vehicle_card.dart';
+
 import 'vehicle/add_vehicle/add_vehicle_screen.dart';
 import 'vehicle/vehicle_details_screen.dart';
 
@@ -18,12 +21,25 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<Vehicle> get vehicles => VehicleRepository.vehicles;
 
+  Vehicle? get featuredVehicle {
+    if (vehicles.isEmpty) return null;
+
+    return vehicles.firstWhere(
+      (v) => v.favourite,
+      orElse: () => vehicles.first,
+    );
+  }
+
+  double get collectionValue {
+    return vehicles.fold(0, (sum, vehicle) => sum + vehicle.marketValue);
+  }
+
   void _deleteVehicle(Vehicle vehicle) {
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text("Delete Vehicle"),
-        content: Text("Delete ${vehicle.fullName}?"),
+        content: Text("Are you sure you want to delete\n${vehicle.fullName} ?"),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
@@ -34,6 +50,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () {
               VehicleRepository.deleteVehicle(vehicle.id);
               Navigator.pop(context);
+
               setState(() {});
             },
             child: const Text("Delete"),
@@ -46,8 +63,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      floatingActionButton: FloatingActionButton(
-        child: const Icon(Icons.add),
+      floatingActionButton: FloatingActionButton.extended(
+        backgroundColor: AppColors.primary,
+        foregroundColor: Colors.white,
+        icon: const Icon(Icons.add),
+        label: const Text("Add Vehicle"),
         onPressed: () async {
           await Navigator.push(
             context,
@@ -63,7 +83,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
-              "Welcome Back 👋",
+              "Welcome Back π‘‹",
               style: TextStyle(color: AppColors.textSecondary, fontSize: 18),
             ),
 
@@ -79,65 +99,146 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SizedBox(height: 25),
-
             Container(
-              height: 220,
+              height: 240,
               decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(28),
                 gradient: const LinearGradient(
-                  colors: [Color(0xFF2A2A2A), Color(0xFF151515)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [Color(0xFF2C2C2C), Color(0xFF111111)],
                 ),
               ),
-              child: const Center(
-                child: Icon(
-                  Icons.directions_car,
-                  size: 110,
-                  color: AppColors.primary,
-                ),
+              child: Stack(
+                children: [
+                  if (featuredVehicle != null &&
+                      featuredVehicle!.imagePath.isNotEmpty)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(28),
+                      child: Image.file(
+                        File(featuredVehicle!.imagePath),
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(28),
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.black.withValues(alpha: 0.15),
+                          Colors.black.withValues(alpha: 0.85),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  Padding(
+                    padding: const EdgeInsets.all(24),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Row(
+                          children: [
+                            Icon(Icons.workspace_premium, color: Colors.amber),
+                            SizedBox(width: 8),
+                            Text(
+                              "GARAGEBOOK",
+                              style: TextStyle(
+                                color: Colors.white70,
+                                letterSpacing: 2,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
+
+                        const Spacer(),
+
+                        if (featuredVehicle != null)
+                          Text(
+                            featuredVehicle!.fullName,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 28,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                        const SizedBox(height: 6),
+
+                        Text(
+                          "${vehicles.length} Vehicles",
+                          style: const TextStyle(
+                            color: Colors.white70,
+                            fontSize: 16,
+                          ),
+                        ),
+
+                        const SizedBox(height: 16),
+
+                        Text(
+                          "Collection Value",
+                          style: TextStyle(color: Colors.grey.shade300),
+                        ),
+
+                        Text(
+                          "Β£${collectionValue.toStringAsFixed(0)}",
+                          style: const TextStyle(
+                            color: Colors.amber,
+                            fontSize: 32,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
 
             const SizedBox(height: 25),
 
-            SizedBox(
-              height: 150,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: DashboardCard(
-                      icon: Icons.garage,
-                      title: "Vehicles",
-                      value: vehicles.length.toString(),
-                      color: AppColors.primary,
-                    ),
-                  ),
+            GridView.count(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              crossAxisCount: 2,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 1.1,
+              children: [
+                DashboardCard(
+                  icon: Icons.directions_car,
+                  title: "Vehicles",
+                  value: vehicles.length.toString(),
+                  color: AppColors.primary,
+                ),
 
-                  const SizedBox(width: 12),
+                DashboardCard(
+                  icon: Icons.attach_money,
+                  title: "Value",
+                  value: "Β£${(collectionValue / 1000).toStringAsFixed(0)}K",
+                  color: Colors.green,
+                ),
 
-                  Expanded(
-                    child: DashboardCard(
-                      icon: Icons.star,
-                      title: "Favorites",
-                      value: vehicles
-                          .where((v) => v.favourite)
-                          .length
-                          .toString(),
-                      color: Colors.amber,
-                    ),
-                  ),
+                DashboardCard(
+                  icon: Icons.star,
+                  title: "Favorites",
+                  value: vehicles.where((v) => v.favourite).length.toString(),
+                  color: Colors.amber,
+                ),
 
-                  const SizedBox(width: 12),
-
-                  const Expanded(
-                    child: DashboardCard(
-                      icon: Icons.build,
-                      title: "Services",
-                      value: "18",
-                      color: Colors.lightBlue,
-                    ),
-                  ),
-                ],
-              ),
+                const DashboardCard(
+                  icon: Icons.build,
+                  title: "Services",
+                  value: "18",
+                  color: Colors.lightBlue,
+                ),
+              ],
             ),
 
             const SizedBox(height: 30),
@@ -153,22 +254,56 @@ class _HomeScreenState extends State<HomeScreen> {
 
             const SizedBox(height: 15),
             ...vehicles.map(
-              (vehicle) => VehicleCard(
-                vehicle: vehicle,
-                onTap: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
-                    ),
-                  );
-                },
-                onLongPress: () => _deleteVehicle(vehicle),
+              (vehicle) => Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: VehicleCard(
+                  vehicle: vehicle,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => VehicleDetailsScreen(vehicle: vehicle),
+                      ),
+                    ).then((_) {
+                      setState(() {});
+                    });
+                  },
+                  onLongPress: () => _deleteVehicle(vehicle),
+                ),
               ),
             ),
+
+            if (vehicles.isEmpty)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 60),
+                alignment: Alignment.center,
+                child: Column(
+                  children: const [
+                    Icon(Icons.directions_car, size: 60, color: Colors.grey),
+                    SizedBox(height: 20),
+                    Text(
+                      "No vehicles yet",
+                      style: TextStyle(
+                        color: Colors.grey,
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    SizedBox(height: 10),
+                    Text(
+                      "Tap the + button to add your first vehicle.",
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Colors.grey),
+                    ),
+                  ],
+                ),
+              ),
+
+            const SizedBox(height: 100),
           ],
         ),
       ),
     );
   }
 }
+

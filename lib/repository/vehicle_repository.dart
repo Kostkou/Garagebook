@@ -13,7 +13,6 @@ class VehicleRepository {
       plate: 'MIN-1992',
       vin: 'SAXXL2S102048001',
       mileage: 134220,
-      imagePath: '',
       marketValue: 24500,
       originality: 96,
       favourite: true,
@@ -29,7 +28,6 @@ class VehicleRepository {
       plate: 'POR-911',
       vin: 'WP0ZZZ91ZJS100001',
       mileage: 98400,
-      imagePath: '',
       marketValue: 82000,
       originality: 94,
       favourite: false,
@@ -45,10 +43,9 @@ class VehicleRepository {
       plate: 'JAG-1968',
       vin: '1E1968XYZ123456',
       mileage: 76500,
-      imagePath: '',
       marketValue: 135000,
       originality: 98,
-      favourite: true,
+      favourite: false,
     ),
   ];
 
@@ -68,13 +65,13 @@ class VehicleRepository {
 
   static Vehicle? getVehicleById(String id) {
     try {
-      return _vehicles.firstWhere((vehicle) => vehicle.id == id);
+      return _vehicles.firstWhere((v) => v.id == id);
     } catch (_) {
       return null;
     }
   }
 
   static void deleteVehicle(String id) {
-    _vehicles.removeWhere((vehicle) => vehicle.id == id);
+    _vehicles.removeWhere((v) => v.id == id);
   }
 }

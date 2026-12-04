@@ -1,6 +1,10 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 
 import 'home_screen.dart';
+import 'garage_screen.dart';
+import 'service_screen.dart';
+import 'documents_screen.dart';
+import 'settings_screen.dart';
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -10,40 +14,51 @@ class MainScreen extends StatefulWidget {
 }
 
 class _MainScreenState extends State<MainScreen> {
-  int currentIndex = 0;
+  int _currentIndex = 0;
 
-  final pages = [
+  final List<Widget> _pages = const [
     HomeScreen(),
-    const Center(child: Text("Analytics")),
-    const Center(child: Text("Reminders")),
-    const Center(child: Text("Settings")),
+    GarageScreen(),
+    ServiceScreen(),
+    DocumentsScreen(),
+    SettingsScreen(),
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: pages[currentIndex],
-
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: currentIndex,
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.garage), label: "Garage"),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart),
-            label: "Analytics",
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.notifications),
-            label: "Reminders",
-          ),
-          NavigationDestination(icon: Icon(Icons.settings), label: "Settings"),
-        ],
-        onDestinationSelected: (index) {
+      body: IndexedStack(index: _currentIndex, children: _pages),
+      bottomNavigationBar: BottomNavigationBar(
+        currentIndex: _currentIndex,
+        type: BottomNavigationBarType.fixed,
+        onTap: (index) {
           setState(() {
-            currentIndex = index;
+            _currentIndex = index;
           });
         },
+        items: const [
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home_rounded),
+            activeIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.garage_outlined),
+            activeIcon: Icon(Icons.garage),
+            label: 'Garage',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.build), label: 'Service'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.description),
+            label: 'Documents',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.settings),
+            label: 'Settings',
+          ),
+        ],
       ),
     );
   }
 }
+

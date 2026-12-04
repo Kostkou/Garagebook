@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "632149294333",
+    "project_id": "garagebook-59e77",
+    "storage_bucket": "garagebook-59e77.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:632149294333:android:20b0a50a5a47863dc45294",
+        "android_client_info": {
+          "package_name": "com.example.garagebook"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyqQx0ccj4YCWEdty_UU1LMVSb0NlMkZE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:632149294333:android:9de6c0e65c373ddcc45294",
+        "android_client_info": {
+          "package_name": "com.example.garagebook_v2"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDyqQx0ccj4YCWEdty_UU1LMVSb0NlMkZE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

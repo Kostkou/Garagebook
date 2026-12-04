@@ -16,7 +16,7 @@ class GarageBookApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       title: 'GarageBook',
       theme: AppTheme.darkTheme,
-      home: MainScreen(),
+      home: const MainScreen(),
     );
   }
 }

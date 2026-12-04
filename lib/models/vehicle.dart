@@ -11,6 +11,7 @@ class Vehicle {
   final String plate;
   final String vin;
   final int mileage;
+  final List<String> gallery;
 
   /// Local image path
   final String imagePath;
@@ -40,6 +41,7 @@ class Vehicle {
     this.marketValue = 0,
     this.originality = 100,
     this.favourite = false,
+    this.gallery = const [],
     this.serviceHistory = const [],
   });
 
@@ -61,6 +63,7 @@ class Vehicle {
       marketValue: (data['marketValue'] ?? 0).toDouble(),
       originality: data['originality'] ?? 100,
       favourite: data['favourite'] ?? false,
+      gallery: List<String>.from(data['gallery'] ?? []),
       serviceHistory: const [],
     );
   }
@@ -80,6 +83,7 @@ class Vehicle {
       'marketValue': marketValue,
       'originality': originality,
       'favourite': favourite,
+      'gallery': gallery,
     };
   }
 
@@ -97,6 +101,7 @@ class Vehicle {
     double? marketValue,
     int? originality,
     bool? favourite,
+    List<String>? gallery,
     List<ServiceRecord>? serviceHistory,
   }) {
     return Vehicle(
@@ -114,6 +119,7 @@ class Vehicle {
       marketValue: marketValue ?? this.marketValue,
       originality: originality ?? this.originality,
       favourite: favourite ?? this.favourite,
+      gallery: gallery ?? this.gallery,
       serviceHistory: serviceHistory ?? this.serviceHistory,
     );
   }

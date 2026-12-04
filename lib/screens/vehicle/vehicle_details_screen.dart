@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
-
 import '../../constants/app_colors.dart';
 import '../../models/vehicle.dart';
 import '../../repository/vehicle_repository.dart';
 import 'edit_vehicle_screen.dart';
 import 'service_history_screen.dart';
+import '../../widgets/vehicle/vehicle_header.dart';
+import '../../widgets/vehicle/vehicle_info_card.dart';
+import '../../widgets/vehicle/vehicle_stats_grid.dart';
+import '../../widgets/vehicle/vehicle_actions.dart';
+import '../gallery_screen.dart';
 
 class VehicleDetailsScreen extends StatefulWidget {
   final Vehicle vehicle;
@@ -44,21 +48,14 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
-          Container(
-            height: 220,
-            decoration: BoxDecoration(
-              color: AppColors.card,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: const Center(
-              child: Icon(
-                Icons.directions_car,
-                size: 110,
-                color: AppColors.primary,
-              ),
-            ),
-          ),
+          VehicleHeader(vehicle: vehicle),
+          const SizedBox(height: 24),
 
+          VehicleStatsGrid(vehicle: vehicle),
+          const SizedBox(height: 24),
+
+          const VehicleActions(),
+          const SizedBox(height: 24),
           const SizedBox(height: 24),
 
           Text(
@@ -93,35 +90,44 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
               },
             ),
           ),
+          const SizedBox(height: 16),
 
+          const SizedBox(height: 16),
+
+          SizedBox(
+            height: 52,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.photo_library),
+              label: const Text("Gallery"),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => GalleryScreen(vehicle: vehicle),
+                  ),
+                );
+              },
+            ),
+          ),
           const SizedBox(height: 24),
 
-          _infoCard("Year", vehicle.year.toString()),
-          _infoCard("Engine", vehicle.engine),
-          _infoCard("Horsepower", "${vehicle.horsepower} HP"),
-          _infoCard("Colour", vehicle.colour),
-          _infoCard("Plate", vehicle.plate),
-          _infoCard("VIN", vehicle.vin),
-          _infoCard("Mileage", "${vehicle.mileage} km"),
-        ],
-      ),
-    );
-  }
+          VehicleInfoCard(title: "Year", value: vehicle.year.toString()),
 
-  Widget _infoCard(String title, String value) {
-    return Card(
-      child: ListTile(
-        title: Text(
-          title,
-          style: const TextStyle(color: AppColors.textSecondary),
-        ),
-        trailing: Text(
-          value,
-          style: const TextStyle(
-            color: AppColors.primary,
-            fontWeight: FontWeight.bold,
+          VehicleInfoCard(title: "Engine", value: vehicle.engine),
+
+          VehicleInfoCard(
+            title: "Horsepower",
+            value: "${vehicle.horsepower} HP",
           ),
-        ),
+
+          VehicleInfoCard(title: "Colour", value: vehicle.colour),
+
+          VehicleInfoCard(title: "Plate", value: vehicle.plate),
+
+          VehicleInfoCard(title: "VIN", value: vehicle.vin),
+
+          VehicleInfoCard(title: "Mileage", value: "${vehicle.mileage} km"),
+        ],
       ),
     );
   }
