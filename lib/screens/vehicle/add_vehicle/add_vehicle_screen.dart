@@ -52,7 +52,10 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
     );
   }
 
-  void saveVehicle() {
+  bool _isSaving = false;
+
+Future<void> saveVehicle() async {
+  if (_isSaving) return;
     final vehicle = Vehicle(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       brand: brandController.text,
@@ -70,9 +73,27 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
       favourite: false,
     );
 
-    VehicleRepository.addVehicle(vehicle);
+        setState(() => _isSaving = true);
 
-    Navigator.pop(context);
+    try {
+      await VehicleRepository.addVehicle(vehicle);
+
+      if (!mounted) return;
+
+      Navigator.pop(context);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error saving vehicle: $e'),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _isSaving = false);
+      }
+    }
   }
 
   @override
@@ -102,7 +123,7 @@ class _AddVehicleScreenState extends State<AddVehicleScreen> {
           SizedBox(
             height: 55,
             child: ElevatedButton.icon(
-              onPressed: saveVehicle,
+             onPressed: _isSaving ? null : saveVehicle, 
               icon: const Icon(Icons.save),
               label: const Text("Save Vehicle"),
             ),

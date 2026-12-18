@@ -1,10 +1,12 @@
-﻿import 'dart:io';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 
 import '../constants/app_colors.dart';
 import '../models/vehicle.dart';
 import '../repository/vehicle_repository.dart';
+import '../repository/currency_repository.dart';
+import '../repository/exchange_rate_repository.dart';
 import '../widgets/dashboard_card.dart';
 import '../widgets/vehicle_card.dart';
 
@@ -20,6 +22,27 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   List<Vehicle> get vehicles => VehicleRepository.vehicles;
+  @override
+  void initState() {
+    super.initState();
+    VehicleRepository.changes.addListener(_refreshVehicles);
+    CurrencyRepository.currency.addListener(_refreshVehicles);
+    ExchangeRateRepository.changes.addListener(_refreshVehicles);
+  }
+
+  void _refreshVehicles() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  @override
+  void dispose() {
+    VehicleRepository.changes.removeListener(_refreshVehicles);
+    CurrencyRepository.currency.removeListener(_refreshVehicles);
+    ExchangeRateRepository.changes.removeListener(_refreshVehicles);
+    super.dispose();
+  }
 
   Vehicle? get featuredVehicle {
     if (vehicles.isEmpty) return null;
@@ -32,6 +55,55 @@ class _HomeScreenState extends State<HomeScreen> {
 
   double get collectionValue {
     return vehicles.fold(0, (sum, vehicle) => sum + vehicle.marketValue);
+  }
+
+  String get displayCurrency {
+    final selected = CurrencyRepository.currentCurrency;
+
+    return ExchangeRateRepository.getRate(selected) != null ? selected : 'EUR';
+  }
+
+  double get convertedCollectionValue {
+    return ExchangeRateRepository.fromEuro(collectionValue, displayCurrency) ??
+        collectionValue;
+  }
+
+  String get currencySymbol {
+    switch (displayCurrency) {
+      case 'USD':
+        return '\$';
+      case 'GBP':
+        return '\u00A3';
+      default:
+        return '\u20AC';
+    }
+  }
+
+  String get formattedCollectionValue {
+    final amount = convertedCollectionValue
+        .toStringAsFixed(0)
+        .replaceAllMapped(RegExp(r'\B(?=(\d{3})+(?!\d))'), (_) => ',');
+
+    return '$currencySymbol$amount';
+  }
+
+  String get compactCollectionValue {
+    if (convertedCollectionValue >= 1000000) {
+      return '$currencySymbol${(convertedCollectionValue / 1000000).toStringAsFixed(1)}M';
+    }
+
+    if (convertedCollectionValue >= 1000) {
+      return '$currencySymbol${(convertedCollectionValue / 1000).toStringAsFixed(1)}K';
+    }
+
+    return formattedCollectionValue;
+  }
+
+  int get totalServices {
+    return vehicles.fold<int>(
+      0,
+      (sum, vehicle) => sum + vehicle.serviceHistory.length,
+    );
   }
 
   void _deleteVehicle(Vehicle vehicle) {
@@ -47,11 +119,26 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(backgroundColor: AppColors.danger),
-            onPressed: () {
-              VehicleRepository.deleteVehicle(vehicle.id);
+            onPressed: () async {
               Navigator.pop(context);
 
-              setState(() {});
+              try {
+                await VehicleRepository.deleteVehicle(vehicle.id);
+
+                if (!mounted) return;
+
+                setState(() {});
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Vehicle deleted successfully')),
+                );
+              } catch (e) {
+                if (!mounted) return;
+
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Error deleting vehicle: $e')),
+                );
+              }
             },
             child: const Text("Delete"),
           ),
@@ -83,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: const EdgeInsets.all(20),
           children: [
             const Text(
-              "Welcome Back π‘‹",
+              "Welcome Back",
               style: TextStyle(color: AppColors.textSecondary, fontSize: 18),
             ),
 
@@ -187,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
 
                         Text(
-                          "Β£${collectionValue.toStringAsFixed(0)}",
+                          formattedCollectionValue,
                           style: const TextStyle(
                             color: Colors.amber,
                             fontSize: 32,
@@ -221,7 +308,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 DashboardCard(
                   icon: Icons.attach_money,
                   title: "Value",
-                  value: "Β£${(collectionValue / 1000).toStringAsFixed(0)}K",
+                  value: compactCollectionValue,
                   color: Colors.green,
                 ),
 
@@ -232,10 +319,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: Colors.amber,
                 ),
 
-                const DashboardCard(
+                DashboardCard(
                   icon: Icons.build,
                   title: "Services",
-                  value: "18",
+                  value: totalServices.toString(),
                   color: Colors.lightBlue,
                 ),
               ],
@@ -306,4 +393,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-

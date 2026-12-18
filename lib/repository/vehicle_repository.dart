@@ -1,77 +1,113 @@
+import 'package:flutter/foundation.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import '../models/vehicle.dart';
 
 class VehicleRepository {
-  static final List<Vehicle> _vehicles = [
-    Vehicle(
-      id: '1',
-      brand: 'Mini',
-      model: 'Cooper Sportpack',
-      year: 1992,
-      engine: '1275cc',
-      horsepower: 78,
-      colour: 'British Racing Green',
-      plate: 'MIN-1992',
-      vin: 'SAXXL2S102048001',
-      mileage: 134220,
-      marketValue: 24500,
-      originality: 96,
-      favourite: true,
-    ),
-    Vehicle(
-      id: '2',
-      brand: 'Porsche',
-      model: '911 Carrera',
-      year: 1988,
-      engine: '3.2L Flat-6',
-      horsepower: 231,
-      colour: 'Guards Red',
-      plate: 'POR-911',
-      vin: 'WP0ZZZ91ZJS100001',
-      mileage: 98400,
-      marketValue: 82000,
-      originality: 94,
-      favourite: false,
-    ),
-    Vehicle(
-      id: '3',
-      brand: 'Jaguar',
-      model: 'E-Type',
-      year: 1968,
-      engine: '4.2L',
-      horsepower: 265,
-      colour: 'British Racing Green',
-      plate: 'JAG-1968',
-      vin: '1E1968XYZ123456',
-      mileage: 76500,
-      marketValue: 135000,
-      originality: 98,
-      favourite: false,
-    ),
-  ];
+  static final List<Vehicle> _vehicles = [];
+  static String? _loadedUid;
+  static int _loadVersion = 0;
 
-  static List<Vehicle> get vehicles => _vehicles;
+  static final ValueNotifier<int> changes = ValueNotifier<int>(0);
 
-  static void addVehicle(Vehicle vehicle) {
-    _vehicles.add(vehicle);
+  static void _notify() {
+    changes.value++;
   }
 
-  static void updateVehicle(Vehicle updatedVehicle) {
-    final index = _vehicles.indexWhere((v) => v.id == updatedVehicle.id);
+  static List<Vehicle> get vehicles {
+    final uid = FirebaseAuth.instance.currentUser?.uid;
 
-    if (index != -1) {
-      _vehicles[index] = updatedVehicle;
+    if (uid == null || _loadedUid != uid) {
+      return [];
+    }
+
+    return List.unmodifiable(_vehicles);
+  }
+
+  static CollectionReference<Map<String, dynamic>> _collection(String uid) {
+    return FirebaseFirestore.instance
+        .collection('users')
+        .doc(uid)
+        .collection('vehicles');
+  }
+
+  static String _requireUid() {
+    final user = FirebaseAuth.instance.currentUser;
+
+    if (user == null) {
+      throw StateError('User is not authenticated');
+    }
+
+    return user.uid;
+  }
+
+  static Future<void> loadVehicles() async {
+    final uid = _requireUid();
+    final version = ++_loadVersion;
+
+    final snapshot = await _collection(uid).get();
+
+    if (FirebaseAuth.instance.currentUser?.uid != uid ||
+        version != _loadVersion) {
+      return;
+    }
+
+    final loaded = snapshot.docs
+        .map((doc) => Vehicle.fromMap(doc.id, doc.data()))
+        .toList();
+
+    _vehicles
+      ..clear()
+      ..addAll(loaded);
+
+    _loadedUid = uid;
+
+    _notify();
+  }
+
+  static Future<void> addVehicle(Vehicle vehicle) async {
+    final uid = _requireUid();
+
+    await _collection(uid).doc(vehicle.id).set(vehicle.toMap());
+
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await loadVehicles();
+    }
+  }
+
+  static Future<void> updateVehicle(Vehicle updatedVehicle) async {
+    final uid = _requireUid();
+
+    await _collection(uid).doc(updatedVehicle.id).set(updatedVehicle.toMap());
+
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await loadVehicles();
     }
   }
 
   static Vehicle? getVehicleById(String id) {
-    try {
-      return _vehicles.firstWhere((v) => v.id == id);
-    } catch (_) {
-      return null;
+    for (final vehicle in vehicles) {
+      if (vehicle.id == id) {
+        return vehicle;
+      }
+    }
+
+    return null;
+  }
+
+  static Future<void> deleteVehicle(String id) async {
+    final uid = _requireUid();
+
+    await _collection(uid).doc(id).delete();
+
+    if (FirebaseAuth.instance.currentUser?.uid == uid) {
+      await loadVehicles();
     }
   }
 
-  static void deleteVehicle(String id) {
-    _vehicles.removeWhere((v) => v.id == id);
+  static void clear() {
+    _loadVersion++;
+    _vehicles.clear();
+    _loadedUid = null;
   }
 }

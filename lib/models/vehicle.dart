@@ -64,7 +64,12 @@ class Vehicle {
       originality: data['originality'] ?? 100,
       favourite: data['favourite'] ?? false,
       gallery: List<String>.from(data['gallery'] ?? []),
-      serviceHistory: const [],
+      serviceHistory: (data['serviceHistory'] as List? ?? [])
+          .map(
+            (item) =>
+                ServiceRecord.fromMap(Map<String, dynamic>.from(item as Map)),
+          )
+          .toList(),
     );
   }
 
@@ -84,6 +89,7 @@ class Vehicle {
       'originality': originality,
       'favourite': favourite,
       'gallery': gallery,
+      'serviceHistory': serviceHistory.map((record) => record.toMap()).toList(),
     };
   }
 
